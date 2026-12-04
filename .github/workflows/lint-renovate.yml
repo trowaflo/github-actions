@@ -91,7 +91,7 @@ jobs:
       # deprecated option passes here and is rewritten silently by Renovate.
       - name: Validate Renovate config files
         if: ${{ steps.files.outputs.list != '' }}
-        uses: docker://ghcr.io/renovatebot/renovate:43.104.6@sha256:47b481eb21edf0047ef90c93fd0e728758676c974c496c01221699bd3f3e8d77
+        uses: docker://ghcr.io/renovatebot/renovate:43.288.0@sha256:3b72fc4274c56f65f53dcd4dcbed3143289358e0a2d96f7af215e6cf1923e5f6
         with:
           entrypoint: renovate-config-validator
           args: --strict ${{ steps.files.outputs.list }}
