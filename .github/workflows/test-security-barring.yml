@@ -79,7 +79,7 @@ jobs:
       - name: KICS doit sortir en code non nul
         id: barring
         continue-on-error: true
-        uses: docker://checkmarx/kics:v2.1.20@sha256:3e5a268eb8adda2e5a483c9359ddfc4cd520ab856a7076dc0b1d8784a37e2602
+        uses: docker://checkmarx/kics:v2.2.0@sha256:ef29dbac14b046b1ef65f3280646112e927a61781c5f01bca1aeb723e0b96003
         with:
           args: scan --no-progress -p .kics-negative -o kics-negative-results --report-formats json --fail-on high,medium,low
 
@@ -122,7 +122,7 @@ jobs:
       - name: KICS doit rester vert avec kics_fail_on vide
         id: permissive
         continue-on-error: true
-        uses: docker://checkmarx/kics:v2.1.20@sha256:3e5a268eb8adda2e5a483c9359ddfc4cd520ab856a7076dc0b1d8784a37e2602
+        uses: docker://checkmarx/kics:v2.2.0@sha256:ef29dbac14b046b1ef65f3280646112e927a61781c5f01bca1aeb723e0b96003
         with:
           args: scan --no-progress -p .kics-negative -o kics-permissive-results --report-formats json --ignore-on-exit results
 
