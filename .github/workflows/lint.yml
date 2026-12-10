@@ -39,7 +39,7 @@ on:
         type: boolean
         default: false
       enable_terraform_validate:
-        description: "Terraform validation: fmt check + tflint"
+        description: "Terraform validation with OpenTofu: fmt check + tflint"
         type: boolean
         default: false
       enable_yamllint:
@@ -84,20 +84,20 @@ jobs:
       #   agent.api.stepsecurity.io:443 — harden-runner agent
       #   api.github.com:443 — GitHub API (actions runtime, SARIF upload, setup-tflint)
       #   files.pythonhosted.org:443 — wheels (yamllint, json5, ansible-lint)
-      #   github.com:443 — checkout, actionlint, shfmt, tflint releases
+      #   get.opentofu.org:443 — OpenTofu version index
+      #   github.com:443 — checkout, actionlint, shfmt, tflint and OpenTofu releases
       #   pypi.org:443 — pip index (yamllint, json5, ansible-lint)
       #   raw.githubusercontent.com:443 — actionlint SARIF template
       #   release-assets.githubusercontent.com:443 — release assets (redirect target)
-      #   releases.hashicorp.com:443 — Terraform
       _HARDEN_DEFAULTS: >-
         agent.api.stepsecurity.io:443
         api.github.com:443
         files.pythonhosted.org:443
+        get.opentofu.org:443
         github.com:443
         pypi.org:443
         raw.githubusercontent.com:443
         release-assets.githubusercontent.com:443
-        releases.hashicorp.com:443
       # renovate: datasource=github-releases depName=rhysd/actionlint
       ACTIONLINT_VERSION: "1.7.12"
       # renovate: datasource=github-releases depName=mvdan/sh
@@ -293,11 +293,11 @@ jobs:
           PATH="$RUNNER_TEMP/venv-ansible-lint/bin:$PATH" ansible-lint
 
       # ─── terraform ──────────────────────────────────────────────
-      - name: Set up Terraform
+      - name: Set up OpenTofu
         id: terraform_setup
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
         continue-on-error: true
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
       - name: Set up TFLint
         id: tflint_setup
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
@@ -307,7 +307,7 @@ jobs:
         id: terraform_fmt
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
         continue-on-error: true
-        run: terraform fmt -check -recursive
+        run: tofu fmt -check -recursive
       - name: TFLint
         id: tflint
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
