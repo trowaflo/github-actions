@@ -1,0 +1,33 @@
+name: Test Lint OpenTofu
+
+# Runs the terraform step of lint.yml with terraform_binary: tofu on tests/terraform.
+# CI's lint job covers the default binary. This test lives in its own workflow because
+# lint.yml sets a job-level concurrency group of <workflow>-<ref>-lint-lint: two calls
+# from the same workflow would cancel each other.
+#
+# Triggered:
+#   - workflow_dispatch (manual)
+#   - pull_request (every PR)
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-tofu:
+    name: Test lint.yml with OpenTofu
+    uses: ./.github/workflows/lint.yml
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      harden_runner_egress_policy: block
+      enable_actionlint: false
+      enable_terraform_validate: true
+      terraform_binary: tofu

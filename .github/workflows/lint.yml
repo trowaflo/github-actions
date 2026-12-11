@@ -42,6 +42,10 @@ on:
         description: "Terraform validation: fmt check + tflint"
         type: boolean
         default: false
+      terraform_binary:
+        description: "Binary of the fmt check: terraform or tofu"
+        type: string
+        default: "terraform"
       enable_yamllint:
         description: "Lint YAML with yamllint (auto-detects .yamllint.yml)"
         type: boolean
@@ -84,7 +88,8 @@ jobs:
       #   agent.api.stepsecurity.io:443 — harden-runner agent
       #   api.github.com:443 — GitHub API (actions runtime, SARIF upload, setup-tflint)
       #   files.pythonhosted.org:443 — wheels (yamllint, json5, ansible-lint)
-      #   github.com:443 — checkout, actionlint, shfmt, tflint releases
+      #   get.opentofu.org:443 — OpenTofu version index
+      #   github.com:443 — checkout, actionlint, shfmt, tflint and OpenTofu releases
       #   pypi.org:443 — pip index (yamllint, json5, ansible-lint)
       #   raw.githubusercontent.com:443 — actionlint SARIF template
       #   release-assets.githubusercontent.com:443 — release assets (redirect target)
@@ -93,6 +98,7 @@ jobs:
         agent.api.stepsecurity.io:443
         api.github.com:443
         files.pythonhosted.org:443
+        get.opentofu.org:443
         github.com:443
         pypi.org:443
         raw.githubusercontent.com:443
@@ -295,9 +301,14 @@ jobs:
       # ─── terraform ──────────────────────────────────────────────
       - name: Set up Terraform
         id: terraform_setup
-        if: ${{ inputs.enable_terraform_validate && !cancelled() }}
+        if: ${{ inputs.enable_terraform_validate && inputs.terraform_binary == 'terraform' && !cancelled() }}
         continue-on-error: true
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - name: Set up OpenTofu
+        id: tofu_setup
+        if: ${{ inputs.enable_terraform_validate && inputs.terraform_binary == 'tofu' && !cancelled() }}
+        continue-on-error: true
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
       - name: Set up TFLint
         id: tflint_setup
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
@@ -307,7 +318,18 @@ jobs:
         id: terraform_fmt
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
         continue-on-error: true
-        run: terraform fmt -check -recursive
+        env:
+          TF_BIN: ${{ inputs.terraform_binary }}
+        run: |
+          set -euo pipefail
+          case "$TF_BIN" in
+            terraform | tofu) ;;
+            *)
+              echo "::error::terraform_binary must be terraform or tofu, got: $TF_BIN"
+              exit 1
+              ;;
+          esac
+          "$TF_BIN" fmt -check -recursive
       - name: TFLint
         id: tflint
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
@@ -461,6 +483,7 @@ jobs:
             yamllint=${{ steps.yamllint.outcome }}
             ansible-lint=${{ steps.ansible_lint.outcome }}
             terraform-setup=${{ steps.terraform_setup.outcome }}
+            tofu-setup=${{ steps.tofu_setup.outcome }}
             tflint-setup=${{ steps.tflint_setup.outcome }}
             terraform-fmt=${{ steps.terraform_fmt.outcome }}
             tflint=${{ steps.tflint.outcome }}
