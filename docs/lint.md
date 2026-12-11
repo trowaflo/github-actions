@@ -128,4 +128,5 @@ gh release view v<version> -R mvdan/sh --json assets --jq '.assets[] | select(.n
 | `github.com` | checkout, actionlint, shfmt, tflint, OpenTofu |
 | `raw.githubusercontent.com` | gabarit SARIF d'actionlint |
 | `release-assets.githubusercontent.com` | assets de release (cible de redirection) |
+
 Un hôte propre au consumer s'ajoute via `harden_runner_allowed_endpoints` ; `audit` sert seulement à découvrir ces hôtes, jamais comme réglage durable.
