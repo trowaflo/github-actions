@@ -34,7 +34,8 @@ jobs:
 | `enable_ansible_lint` | boolean | `false` | Lint Ansible avec ansible-lint |
 | `enable_shellcheck` | boolean | `false` | shellcheck sur les `*.sh` suivis par git, non bloquant |
 | `enable_shfmt` | boolean | `false` | Formatage `shfmt -i 2 -ci` des `*.sh` suivis par git, non bloquant |
-| `enable_terraform_validate` | boolean | `false` | `tofu fmt` + `tflint` |
+| `enable_terraform_validate` | boolean | `false` | `fmt -check` + `tflint` |
+| `terraform_binary` | string | `"terraform"` | Binaire du `fmt -check` : `terraform` ou `tofu` |
 
 ## Permissions requises
 
@@ -128,5 +129,6 @@ gh release view v<version> -R mvdan/sh --json assets --jq '.assets[] | select(.n
 | `github.com` | checkout, actionlint, shfmt, tflint, OpenTofu |
 | `raw.githubusercontent.com` | gabarit SARIF d'actionlint |
 | `release-assets.githubusercontent.com` | assets de release (cible de redirection) |
+| `releases.hashicorp.com` | Terraform |
 
 Un hôte propre au consumer s'ajoute via `harden_runner_allowed_endpoints` ; `audit` sert seulement à découvrir ces hôtes, jamais comme réglage durable.
