@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.0](https://github.com/trowaflo/github-actions/compare/v5.1.1...v5.2.0) (2026-12-11)
+
+
+### Features
+
+* add a terraform_binary input to run the fmt check with terraform or tofu ([#97](https://github.com/trowaflo/github-actions/issues/97)) ([d7ea1fa](https://github.com/trowaflo/github-actions/commit/d7ea1fab9b20e49d4b28e3058b62394e789f5d9f))
+
 ## [5.1.1](https://github.com/trowaflo/github-actions/compare/v5.1.0...v5.1.1) (2026-11-07)
 
 
