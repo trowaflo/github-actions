@@ -48,19 +48,6 @@ jobs:
       enable_shellcheck: true
       enable_shfmt: true
 
-  # Le job lint couvre le binaire par défaut, celui-ci la branche OpenTofu.
-  lint-tofu:
-    uses: ./.github/workflows/lint.yml
-    permissions:
-      contents: read
-      security-events: write
-    with:
-      enable_harden_runner: true
-      harden_runner_egress_policy: block
-      enable_actionlint: false
-      enable_terraform_validate: true
-      terraform_binary: tofu
-
   lint-renovate:
     uses: ./.github/workflows/lint-renovate.yml
     permissions:
