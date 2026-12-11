@@ -152,7 +152,7 @@ jobs:
         id: actionlint_sarif
         if: ${{ inputs.enable_actionlint && !cancelled() && github.event.repository.visibility == 'public' }}
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@7211b7c8077ea37d8641b6271f6a365a22a5fbfa # v4.36.0
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: ${{ runner.temp }}/actionlint-results.sarif
           category: actionlint
@@ -313,7 +313,7 @@ jobs:
         id: tflint_setup
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
         continue-on-error: true
-        uses: terraform-linters/setup-tflint@b480b8fcdaa6f2c577f8e4fa799e89e756bb7c93 # v6.2.2
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
       - name: Terraform format check
         id: terraform_fmt
         if: ${{ inputs.enable_terraform_validate && !cancelled() }}
@@ -417,7 +417,7 @@ jobs:
         id: shellcheck_sarif
         if: ${{ inputs.enable_shellcheck && !cancelled() && github.event.repository.visibility == 'public' && steps.shellcheck.outcome == 'success' }}
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@7211b7c8077ea37d8641b6271f6a365a22a5fbfa # v4.36.0
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: ${{ runner.temp }}/shellcheck.sarif
           category: shellcheck
@@ -465,7 +465,7 @@ jobs:
         id: shfmt_sarif
         if: ${{ inputs.enable_shfmt && !cancelled() && github.event.repository.visibility == 'public' && steps.shfmt.outcome == 'success' }}
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@7211b7c8077ea37d8641b6271f6a365a22a5fbfa # v4.36.0
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: ${{ runner.temp }}/shfmt.sarif
           category: shfmt

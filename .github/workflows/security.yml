@@ -187,7 +187,7 @@ jobs:
       # zero whatever --fail-on says, which is what made this scan decoration. Empty
       # kics_fail_on restores that path; any other value bars on the listed severities.
       - name: Run KICS Scan
-        uses: docker://checkmarx/kics:v2.1.20@sha256:3e5a268eb8adda2e5a483c9359ddfc4cd520ab856a7076dc0b1d8784a37e2602
+        uses: docker://checkmarx/kics:v2.2.1@sha256:49ccc54b6ae7f5d5fc95e96f8f95c18c57f3bba047ab611a03d80792bdff6757
         with:
           args: >-
             scan --no-progress -p . -o results --report-formats json,sarif
@@ -262,7 +262,7 @@ jobs:
           fi
       - name: Upload KICS SARIF
         if: ${{ always() && github.event.repository.visibility == 'public' }}
-        uses: github/codeql-action/upload-sarif@7211b7c8077ea37d8641b6271f6a365a22a5fbfa # v4.36.0
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: ./results/results.sarif
           category: kics
@@ -335,7 +335,7 @@ jobs:
       # mutable tag its SHA pin never fixed. Same image and version the action ran
       # (3.2.527); the entrypoint is checkov itself, not the action's wrapper script.
       - name: Run Checkov
-        uses: docker://ghcr.io/bridgecrewio/checkov:3.2.527@sha256:f4c7c5bde21df03432ca8d9d1305ffe21b7205ea752c3d4e65559abae67ead4a
+        uses: docker://ghcr.io/bridgecrewio/checkov:3.4.14@sha256:3f1d4443b31f76a125764803a786f1370a0fe84627d531e8890b7b5d35f73511
         with:
           entrypoint: checkov
           args: >-
@@ -344,7 +344,7 @@ jobs:
             ${{ inputs.checkov_framework != '' && format('--framework {0}', inputs.checkov_framework) || '' }}
       - name: Upload Checkov SARIF
         if: ${{ always() && github.event.repository.visibility == 'public' }}
-        uses: github/codeql-action/upload-sarif@7211b7c8077ea37d8641b6271f6a365a22a5fbfa # v4.36.0
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: checkov-results.sarif
           category: checkov
@@ -406,7 +406,7 @@ jobs:
           severity: ${{ inputs.trivy_severity }}
       - name: Upload Trivy SARIF
         if: ${{ always() && github.event.repository.visibility == 'public' }}
-        uses: github/codeql-action/upload-sarif@7211b7c8077ea37d8641b6271f6a365a22a5fbfa # v4.36.0
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: trivy-results.sarif
           category: trivy
