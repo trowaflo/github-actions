@@ -31,7 +31,7 @@ jobs:
 | `enable_trivy` | boolean | `false` | Scan IaC/filesystem avec Trivy |
 | `checkov_framework` | string | `""` | Framework Checkov : `terraform`, `kubernetes`, `helm`, `dockerfile`, `""` = tout |
 | `gitleaks_scan_mode` | string | `"full"` | Portée gitleaks : `full` (historique complet) ou `event` (commits de l'event seulement) |
-| `kics_fail_on` | string | `"high,medium,low"` | Sévérités KICS qui font échouer le job (`high`, `medium`, `low`, `info`) ; `""` n'échoue jamais |
+| `kics_fail_on` | string | `"critical,high,medium,low"` | Sévérités KICS qui font échouer le job (`critical`, `high`, `medium`, `low`, `info`) ; `""` n'échoue jamais |
 | `trivy_severity` | string | `"UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"` | Niveaux de sévérité Trivy |
 
 ## Permissions requises
@@ -52,7 +52,7 @@ Aucun — utilise `GITHUB_TOKEN` implicitement.
 
 KICS est disponible via `enable_kics: true` (défaut).
 
-**Le job barre.** `kics_fail_on` liste les sévérités qui font sortir KICS en code non nul, et le job passe au rouge. Le défaut est `high,medium,low`. `info` reste remonté dans les logs, le job summary et le SARIF, sans bloquer.
+**Le job barre.** `kics_fail_on` liste les sévérités qui font sortir KICS en code non nul, et le job passe au rouge. Le défaut est `critical,high,medium,low`. Chaque sévérité se liste : `high` ne couvre pas `critical`, et un scan qui ne trouve que du critique sort en 0 si `critical` manque. `info` reste remonté dans les logs, le job summary et le SARIF, sans bloquer.
 
 **L'image tourne épinglée par digest.** Le job lance `docker://checkmarx/kics:v2.1.20@sha256:3e5a268e…` et non plus `checkmarx/kics-github-action` : cette action construit son image au démarrage du job depuis `FROM checkmarx/kics:v2.1.20`, un tag mutable déjà repointé une fois (2026-04-22), donc son pin SHA ne figeait jamais ce qui s'exécute. Le digest est celui de l'index du tag, lu sur le registre ; son manifeste `linux/amd64` (`sha256:643071cf…`) a été construit le 2026-03-03 depuis `Checkmarx/kics@e1f23cad`, le commit du tag v2.1.20. Contrepartie : plus d'annotations produites par l'action. Restent les logs, le job summary et, sur un repo public, le SARIF dans Code Scanning.
 
@@ -71,11 +71,11 @@ with:
   kics_fail_on: ""     # résume, ne bloque jamais
 ```
 
-Pour ne bloquer que sur HIGH :
+Pour ne bloquer qu'à partir de HIGH :
 
 ```yaml
 with:
-  kics_fail_on: "high"
+  kics_fail_on: "critical,high"
 ```
 
 Sur un repo privé, l'upload SARIF est sauté (Code Scanning demande GHAS, payant). Le code de sortie est donc le **seul** signal bloquant : sans `kics_fail_on`, un repo privé n'a aucune application de ses findings IaC.

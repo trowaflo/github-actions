@@ -74,14 +74,24 @@ jobs:
                   runAsNonRoot: false
           EOF
 
-      # Même image, au même digest, et mêmes drapeaux que security.yml quand
-      # kics_fail_on vaut high,medium,low.
+      # Lu dans security.yml, jamais recopié : une copie resterait verte si le défaut
+      # perdait critical.
+      - name: Lire le défaut de kics_fail_on
+        id: default
+        run: |
+          set -euo pipefail
+          fail_on=$(yq '.on.workflow_call.inputs.kics_fail_on.default' .github/workflows/security.yml)
+          echo "défaut de kics_fail_on : $fail_on"
+          echo "fail_on=$fail_on" >> "$GITHUB_OUTPUT"
+
+      # Même image, au même digest, et mêmes drapeaux que security.yml avec le
+      # défaut de kics_fail_on.
       - name: KICS doit sortir en code non nul
         id: barring
         continue-on-error: true
         uses: docker://checkmarx/kics:v2.1.20@sha256:3e5a268eb8adda2e5a483c9359ddfc4cd520ab856a7076dc0b1d8784a37e2602
         with:
-          args: scan --no-progress -p .kics-negative -o kics-negative-results --report-formats json --fail-on high,medium,low
+          args: scan --no-progress -p .kics-negative -o kics-negative-results --report-formats json --fail-on ${{ steps.default.outputs.fail_on }}
 
       # Deux assertions, pas une. L'issue de l'étape seule ne suffit pas : une étape
       # peut échouer pour une raison étrangère à KICS, et le test passerait alors
@@ -117,6 +127,52 @@ jobs:
             exit 1
           fi
           echo "KICS a barré sur $high findings HIGH, comme attendu."
+
+      - name: Écrire une fixture qui ne porte que du CRITICAL
+        run: |
+          set -euo pipefail
+          mkdir -p .kics-critical
+          cat > .kics-critical/public-bucket.tf <<'EOF'
+          resource "aws_s3_bucket" "fixture" {
+            bucket = "kics-critical-fixture"
+            acl    = "public-read"
+          }
+          EOF
+
+      # KICS traite CRITICAL comme une sévérité à part : absente de --fail-on, elle
+      # sort en 0. Une seule requête (S3 Bucket ACL Allows Read Or Write to All
+      # Users) : un finding HIGH à côté ferait barrer KICS et cacherait le trou.
+      - name: KICS doit barrer sur du CRITICAL seul
+        id: critical
+        continue-on-error: true
+        uses: docker://checkmarx/kics:v2.1.20@sha256:3e5a268eb8adda2e5a483c9359ddfc4cd520ab856a7076dc0b1d8784a37e2602
+        with:
+          args: >-
+            scan --no-progress -p .kics-critical -o kics-critical-results --report-formats json
+            --include-queries 38c5ee0d-7f22-4260-ab72-5073048df100
+            --fail-on ${{ steps.default.outputs.fail_on }}
+
+      - name: Vérifier que KICS a barré sur le CRITICAL seul
+        env:
+          OUTCOME: ${{ steps.critical.outcome }}
+          FAIL_ON: ${{ steps.default.outputs.fail_on }}
+        run: |
+          set -euo pipefail
+          report=./kics-critical-results/results.json
+          if [ ! -f "$report" ]; then
+            echo "RÉGRESSION : KICS n'a produit aucun rapport, le scan n'a pas tourné."
+            exit 1
+          fi
+          jq -c '.severity_counters' "$report"
+          if ! jq -e '.severity_counters | .CRITICAL >= 1 and .HIGH + .MEDIUM + .LOW + .INFO == 0' "$report" > /dev/null; then
+            echo "RÉGRESSION : la fixture ne porte plus du CRITICAL seul, le test ne prouve rien."
+            exit 1
+          fi
+          if [ "$OUTCOME" != "failure" ]; then
+            echo "RÉGRESSION : KICS a trouvé du CRITICAL et n'a pas barré, kics_fail_on vaut $FAIL_ON."
+            exit 1
+          fi
+          echo "KICS a barré sur du CRITICAL seul, comme attendu."
 
       # Mêmes drapeaux que security.yml quand kics_fail_on est vide.
       - name: KICS doit rester vert avec kics_fail_on vide

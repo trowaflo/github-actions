@@ -54,9 +54,9 @@ on:
         type: string
         default: "block"
       kics_fail_on:
-        description: "KICS severities that fail the job (comma-separated high, medium, low, info; empty never fails)"
+        description: "KICS severities that fail the job, each listed explicitly (comma-separated critical, high, medium, low, info; empty never fails)"
         type: string
-        default: "high,medium,low"
+        default: "critical,high,medium,low"
       trivy_severity:
         description: "Trivy severity levels: UNKNOWN, LOW, MEDIUM, HIGH, CRITICAL"
         type: string
