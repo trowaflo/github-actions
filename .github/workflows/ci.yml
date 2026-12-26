@@ -94,10 +94,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Les tags servent de référence : le dernier v* est le contrat publié.
-          fetch-depth: 0
+          # Le commit de fusion de la PR et son premier parent, la tête de la branche cible.
+          fetch-depth: 2
           persist-credentials: false
-      - name: Compare reusable workflow contracts with the last tag
+      - name: Compare reusable workflow contracts with the target branch
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: .github/scripts/contract-check.sh
+        run: .github/scripts/contract-check.sh HEAD^1
