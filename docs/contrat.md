@@ -13,4 +13,4 @@ Est cassant :
 
 N'est pas cassant : ajouter un input optionnel, ajouter un workflow, retirer une permission, changer une description.
 
-Le job `Contract Check` de `ci.yml` (`.github/scripts/contract-check.sh`) compare les points 1 à 5 entre la tête de PR et le dernier tag `v*`, et échoue sans `!` dans le titre. Le point 6 reste à la relecture.
+Le job `Contract Check` de `ci.yml` (`.github/scripts/contract-check.sh`) compare les points 1 à 5 entre la PR et sa branche cible, et échoue sans `!` dans le titre. Le point 6 reste à la relecture.
