@@ -75,7 +75,7 @@ jobs:
           EOF
 
       # Lu dans security.yml, jamais recopié : une copie resterait verte si le défaut
-      # perdait une sévérité.
+      # perdait critical.
       - name: Lire le défaut de kics_fail_on
         id: default
         run: |
