@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.0.0](https://github.com/trowaflo/github-actions/compare/v5.2.0...v6.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* **security:** faire barrer KICS sur CRITICAL par défaut ([#99](https://github.com/trowaflo/github-actions/issues/99))
+
+### Bug Fixes
+
+* **security:** faire barrer KICS sur CRITICAL par défaut ([#99](https://github.com/trowaflo/github-actions/issues/99)) ([db4c025](https://github.com/trowaflo/github-actions/commit/db4c0257495021d262169e401dc186ab116b088b))
+
 ## [5.2.0](https://github.com/trowaflo/github-actions/compare/v5.1.1...v5.2.0) (2026-12-11)
 
 
