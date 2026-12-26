@@ -29,7 +29,7 @@ A workflow belongs here only if several repositories call it. A workflow serving
   test-release.yml     # Tests release.yml, workflow_dispatch only (needs a write token)
 
 .github/scripts/
-  contract-check.sh    # Contract diff against the last tag, run by ci.yml
+  contract-check.sh    # Contract diff against the target branch, run by ci.yml
 ```
 
 Test fixtures are in `tests/`:
@@ -64,7 +64,7 @@ A SHA pin fixes the action, not what the action fetches. An action that declares
 
 `docs/contrat.md` lists what is breaking: a removed workflow, input, secret or output, a changed type or default, a newly required input or secret, a new or widened permission. A breaking change ships under a `type!:` pull request title, so release-please cuts a major and Renovate proposes it as such.
 
-The `Contract Check` job of `ci.yml` runs `.github/scripts/contract-check.sh`: it diffs `on.workflow_call` and the union of job permissions of every reusable workflow between the pull request and the last `v*` tag, names each breaking change, and fails if the title carries no `!`. `ci.yml` also runs on `edited`, so fixing the title re-runs the check without a new commit.
+The `Contract Check` job of `ci.yml` runs `.github/scripts/contract-check.sh`: it diffs `on.workflow_call` and the union of job permissions of every reusable workflow between the pull request and its target branch, names each breaking change, and fails if the title carries no `!`. `ci.yml` also runs on `edited`, so fixing the title re-runs the check without a new commit.
 
 ## Preview on a real caller
 
