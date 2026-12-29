@@ -55,7 +55,7 @@ jobs:
     steps:
       - name: Harden Runner
         if: ${{ inputs.enable_harden_runner }}
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: ${{ inputs.harden_runner_egress_policy }}
           allowed-endpoints: ${{ env._HARDEN_DEFAULTS }} ${{ inputs.harden_runner_allowed_endpoints }}
@@ -91,7 +91,7 @@ jobs:
       # deprecated option passes here and is rewritten silently by Renovate.
       - name: Validate Renovate config files
         if: ${{ steps.files.outputs.list != '' }}
-        uses: docker://ghcr.io/renovatebot/renovate:45.58.0@sha256:da11ef41e8834d251bd190c23fe027c4b515a24662af76f92dcc5e7de6186962
+        uses: docker://ghcr.io/renovatebot/renovate:45.58.1@sha256:d8abe19e6f599bead69089e3fee29fb2510667a95992bd20094c18e07cbcd7cc
         with:
           entrypoint: renovate-config-validator
           args: --strict ${{ steps.files.outputs.list }}
