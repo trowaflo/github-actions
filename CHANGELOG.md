@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0](https://github.com/trowaflo/github-actions/compare/v6.0.0...v7.0.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* update GitHub Actions (major) ([#96](https://github.com/trowaflo/github-actions/issues/96))
+
+### Continuous Integration
+
+* update GitHub Actions (major) ([#96](https://github.com/trowaflo/github-actions/issues/96)) ([8c81fe5](https://github.com/trowaflo/github-actions/commit/8c81fe55a692ca9130975e6b42d493086bafe729))
+
 ## [6.0.0](https://github.com/trowaflo/github-actions/compare/v5.2.0...v6.0.0) (2026-12-26)
 
 
